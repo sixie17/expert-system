@@ -19,6 +19,7 @@ A C++20 expert system for propositional logic (42-style project, subject in `en.
 | AST (`src/ast/*`) | Done: `AtomicNode`, `NotNode`, `OpNode`, `ASTVisitor` (prints tree only). |
 | Reducer (`src/parser/Reducer.cpp`) | Done: pushes negations down to atoms (De Morgan etc.). |
 | Tests (`tests/`) | Parser and reducer tests, run with `make test`. |
+| Scenarios (`tests/scenarios/`) | **14 fake-data scenario files written** (easy -> medium -> complicated + 2 error cases). Not run yet, there is no KB or runner to run them against. See section 10. |
 | Docs (`docs/ast`, `docs/parser`) | Written. `docs/hypergraph.md` is **empty**. |
 | **KB, hypergraph, inference, observer, cache** | **Not started.** Every file is an empty stub (0 lines). |
 | `main.cpp` | Debug driver only: hardcoded `examples/example1.txt`, prints AST + reduced AST. No CLI argument. |
@@ -68,7 +69,7 @@ auto reduced = Reducer::reduce(std::move(ast));
    - reports errors (missing `=`/`?`, duplicates, bad letters, line numbers).
 2. **Command-line argument.** The subject requires `./expert_system <file>`. `main` currently ignores `argv`.
 3. **Comment handling inside lines** works (lexer cuts at `#`), and spaces are ignored, as the subject requires.
-4. `examples/example1.txt` has the `=` and `?` lines **commented out** and contains lines that are not valid rules (`A + (C => D) + (C | B)` has no root `=>`). You need proper complete example files (see section 7).
+4. `examples/example1.txt` has the `=` and `?` lines **commented out** and contains lines that are not valid rules (`A + (C => D) + (C | B)` has no root `=>`). Complete example files now exist in `tests/scenarios/` (see sections 7 and 10).
 
 ---
 
@@ -118,7 +119,9 @@ Remember the `docs/hypergraph.md` file is empty: write the design there as you g
 
 ---
 
-## 7. Examples you should create (the subject says undemonstrated features don't count)
+## 7. Examples (the subject says undemonstrated features don't count)
+
+Status: written as the 14 files in `tests/scenarios/` (section 10). The list below is what they cover.
 
 One small file per feature, each with `=` and `?` lines:
 - AND, OR, XOR, NOT in premises
@@ -149,3 +152,49 @@ One small file per feature, each with `=` and `?` lines:
 - `ASTVisitor` is only a printer, and `visit(AtomicNode&)` is not virtual. For evaluation/KB-building you will probably want a `switch` on `getType()` or a real visitor interface.
 - Lexer throws `std::runtime_error` for unknown characters, while the rest uses custom exceptions (all get wrapped in `ParseError` with a line number by `parseLine`).
 - Lexer accepts any uppercase letter via `std::isupper`, which matches the `A-Z` requirement.
+
+---
+
+## 10. Fake data to build the KB before the file reader exists
+
+### Why
+The teammate's file reader (`=` / `?` lines) is not finished, so the KB cannot be fed by the real program yet. We want to build and test the KB without waiting.
+
+### What the teammate has
+Only what is on `main`: the parser (`Parser::parseLine`, one AST per rule line) and `Reducer::reduce`. There is **no shared struct** for facts and queries to copy. His branch is not pushed (remote has only `main` and `hmoukit_test`).
+
+### Decision: reuse the real parser, fake only facts and queries
+- **Rules**: go through the real `Parser::parseLine` + `Reducer::reduce`, so the KB receives exactly the type the final program will produce (`std::unique_ptr<IASTNode>`, reduced). Nothing to adapt at merge time.
+- **Facts / queries**: the only fake part. Plain containers (e.g. `std::set<std::string>`, `std::vector<std::string>`) kept in the test side, not in a shared header. Whoever writes the real `=` / `?` reader decides the final type, and the KB side changes one line.
+- **Trade-off accepted**: KB tests depend on the parser. The parser has its own passing tests, so this is fine.
+- **Merge risk to settle with the teammate**: (1) the struct shape, (2) ownership (`unique_ptr`), (3) who calls `Reducer::reduce` (suggestion: the reader, so the KB can assume reduced input).
+
+### Scenario files (`tests/scenarios/`)
+One file per scenario, in the **real input format** (so they also work with the final `./expert_system file.txt`): rules, `=facts`, `?queries`, then `#expect X=true|false|undetermined` lines (or `#expect error`). Lexer ignores `#...`, so the files stay valid input.
+
+| Level | File | Tests |
+|---|---|---|
+| Easy | `01_simple_chain` | chain of rules |
+| Easy | `02_and_or_premise` | AND, OR in premises |
+| Easy | `03_not_xor` | NOT, XOR in premises |
+| Medium | `04_parentheses` | grouping |
+| Medium | `05_multiple_same_conclusion` | several rules, one conclusion |
+| Medium | `06_and_conclusion` | `A => B + C` |
+| Medium | `07_empty_facts` | bare `=`, negation of unknown fact |
+| Medium | `08_biconditional` | `<=>` both directions |
+| Complicated | `09_cycle` | circular rules |
+| Complicated | `10_undetermined` | OR/XOR in conclusions |
+| Complicated | `11_deep_mixed` | nested, every operator |
+| Complicated | `12_shared_subexpressions` | `A + B` reused (one shared hypergraph node) |
+| Error | `13_error_contradiction` | `A => B` and `A => !B` |
+| Error | `14_error_syntax` | `A + => B` |
+
+### Assumptions in the expected answers (to confirm with the team)
+- `!C` is true when `C` is false by default (default-false rule from the subject). Used in `03` and `07`.
+- `10`: `K => L | M` and `L => N` makes `N` undetermined.
+- `14`: `A + => B` should fail in the parser (not run yet).
+
+### Planned, not built yet
+- **Runner** (`tests/testKb.cpp`, after the KB has code): loads a scenario, sends rule lines to the real `Parser` + `Reducer`, reads `=`, `?`, `#expect` with a small **throwaway** loader (delete when the real reader exists). Run one: pass a file path; run all: no argument. Prints PASS / FAIL per `#expect`.
+- **Visualization**: a text dump (facts, nodes, edges) and a Graphviz `toDot()` output rendered with `dot -Tpng kb.dot -o kb.png`, selected by flags like `--dump` / `--dot`. `visualizer/main.py` stays unused unless a Python version is wanted.
+- Open question: is Graphviz (`dot`) installed?
