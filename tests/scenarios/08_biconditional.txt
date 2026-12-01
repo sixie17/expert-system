@@ -1,0 +1,12 @@
+# MEDIUM: <=> works in both directions.
+A + B <=> C       # A,B true -> C true
+C => D
+E <=> F + G       # E true -> F and G true
+
+=ABE
+?CDFG
+
+#expect C=true
+#expect D=true
+#expect F=true
+#expect G=true

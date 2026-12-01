@@ -1,0 +1,10 @@
+# MEDIUM: no initial facts. Everything is false unless a rule proves it.
+A => B
+!C => D           # C is false by default, so !C is true -> D true
+
+=
+?ABD
+
+#expect A=false
+#expect B=false
+#expect D=true

@@ -1,0 +1,13 @@
+# EASY: negation and XOR in premises.
+A + !B => C       # A true, B false -> true
+D ^ E => F        # exactly one true -> true
+J ^ K => L        # both true -> false
+!M => N           # M is false by default -> N true
+
+=ADJK
+?CFLN
+
+#expect C=true
+#expect F=true
+#expect L=false
+#expect N=true

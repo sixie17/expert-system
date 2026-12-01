@@ -1,0 +1,13 @@
+# COMPLICATED: circular rules must not loop forever.
+A => B
+B => A            # A is a fact, so B is true and A stays true
+E => F
+F => E            # nothing starts the cycle, both stay false
+
+=A
+?ABEF
+
+#expect A=true
+#expect B=true
+#expect E=false
+#expect F=false

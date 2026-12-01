@@ -1,0 +1,11 @@
+# EASY: a chain of single rules. Tests the most basic backward chaining.
+A => B
+B => C
+
+=A
+?ABCD
+
+#expect A=true
+#expect B=true
+#expect C=true
+#expect D=false

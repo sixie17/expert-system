@@ -1,0 +1,14 @@
+# COMPLICATED: OR/XOR in conclusions make facts undetermined.
+A => B | C        # B and C: at least one, which one is unknown
+D => E ^ F        # exactly one of E and F, unknown which
+K => L | M
+L => N            # N depends on L, which is undetermined
+
+=ADK
+?BCEFN
+
+#expect B=undetermined
+#expect C=undetermined
+#expect E=undetermined
+#expect F=undetermined
+#expect N=undetermined

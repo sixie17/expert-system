@@ -1,0 +1,7 @@
+# ERROR: syntax error, an operator without a right operand.
+A + => B
+
+=A
+?B
+
+#expect error

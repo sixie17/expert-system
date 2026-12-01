@@ -1,0 +1,13 @@
+# MEDIUM: parentheses change the grouping.
+A + (B | C) => D          # A true and (B|C) true -> true
+!(E + F) => G             # E and F are false -> true
+(A | B) + (C ^ D) => H    # (true) + (C true, D false -> true) -> true
+A + (B + C) => I          # B is false -> false
+
+=AC
+?DGHI
+
+#expect D=true
+#expect G=true
+#expect H=true
+#expect I=false

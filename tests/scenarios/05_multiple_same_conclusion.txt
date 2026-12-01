@@ -1,0 +1,11 @@
+# MEDIUM: several rules with the same conclusion, any one of them is enough.
+A => X
+B => X
+C => Y
+D => Y
+
+=B
+?XY
+
+#expect X=true
+#expect Y=false

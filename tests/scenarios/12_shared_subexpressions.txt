@@ -1,0 +1,15 @@
+# COMPLICATED: A + B appears in several rules. In the hypergraph it should be ONE shared node.
+A + B => C
+A + B => D
+(A + B) | E => F
+X + (A + B) => Y            # X is false -> Y false
+!(A + B) => Z               # reduces to !A | !B -> false
+
+=AB
+?CDFYZ
+
+#expect C=true
+#expect D=true
+#expect F=true
+#expect Y=false
+#expect Z=false

@@ -1,0 +1,16 @@
+# COMPLICATED: nested rules mixing every operator, several levels deep.
+(A + B) | (C ^ D) => E       # A+B true -> E true
+E + !F => G + H              # E true, F false -> G and H true
+!(G | I) => J                # G true -> (G|I) true -> J false
+!(E => F) => K               # !(E=>F) is E + !F -> true -> K true
+(G + H) ^ L => M             # G+H true, L false -> M true
+
+=ABD
+?EGHJKM
+
+#expect E=true
+#expect G=true
+#expect H=true
+#expect J=false
+#expect K=true
+#expect M=true

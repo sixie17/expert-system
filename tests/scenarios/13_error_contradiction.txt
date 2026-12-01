@@ -1,0 +1,8 @@
+# ERROR: the rules force B to be true and not true at the same time.
+A => B
+A => !B
+
+=A
+?B
+
+#expect error

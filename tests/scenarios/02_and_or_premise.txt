@@ -1,0 +1,11 @@
+# EASY: AND and OR in premises.
+A + B => C        # B is not known, so C is false
+D | E => F        # D is true, so F is true
+G + H + I => J    # chained AND, all true
+
+=ADGHI
+?CFJ
+
+#expect C=false
+#expect F=true
+#expect J=true

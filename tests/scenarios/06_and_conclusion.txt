@@ -1,0 +1,12 @@
+# MEDIUM: AND in the conclusion, one rule sets several facts.
+A => B + C
+B => D
+C + E => F        # E is unknown -> false
+
+=A
+?BCDF
+
+#expect B=true
+#expect C=true
+#expect D=true
+#expect F=false
